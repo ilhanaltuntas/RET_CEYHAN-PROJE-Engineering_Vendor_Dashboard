@@ -21,7 +21,20 @@ pages = [
 ]
 
 navigation = st.navigation(pages, position="sidebar", expanded=True)
-navigation.run()
+
+# Keep each dashboard's Streamlit widget filters when navigating between pages.
+# The backup is stored under a non-widget session-state key so Streamlit does
+# not remove it when widgets from an inactive page disappear.
+_FILTER_KEYS = (
+    "f_project", "f_unit", "f_status", "f_speciality",
+    "f_originator", "search_document",
+)
+_PAGE_FILTER_BACKUP = "_dashboard_page_filter_backup"
+page_id = navigation.title
+backups = st.session_state.setdefault(_PAGE_FILTER_BACKUP, {})
+for widget_key, saved_value in backups.get(page_id, {}).items():
+    if widget_key not in st.session_state:
+        st.session_state[widget_key] = saved_value
 
 # Kaynak dashboard'lardaki eski CSS, Streamlit yan menusunu gizleyebiliyor.
 # Bu son CSS yalnizca ortak navigasyonu ve yeniden acma okunu gorunur tutar;
@@ -29,10 +42,12 @@ navigation.run()
 st.markdown(
     """
     <style>
-    [data-testid="stSidebar"] {
+    section[data-testid="stSidebar"], [data-testid="stSidebar"] {
         display: block !important;
         visibility: visible !important;
+        opacity: 1 !important;
     }
+    [data-testid="stSidebarCollapseButton"],
     [data-testid="collapsedControl"],
     [data-testid="stSidebarCollapsedControl"] {
         display: flex !important;
@@ -40,6 +55,7 @@ st.markdown(
         opacity: 1 !important;
         pointer-events: auto !important;
     }
+    [data-testid="stSidebarNav"] {display:block !important; visibility:visible !important;}
     [data-testid="stHeader"] {
         visibility: visible !important;
         height: auto !important;
@@ -49,3 +65,14 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+navigation.run()
+
+# Save after the page widgets have rendered, before the inactive-page widgets
+# are cleaned up at the end of the Streamlit run.
+backups[page_id] = {
+    key: st.session_state[key]
+    for key in _FILTER_KEYS if key in st.session_state
+}
+
+
