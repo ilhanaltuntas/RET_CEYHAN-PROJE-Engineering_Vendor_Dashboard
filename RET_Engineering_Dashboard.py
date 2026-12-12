@@ -6,6 +6,8 @@ import plotly.graph_objects as go
 import html
 import re
 import base64
+import os
+import importlib
 from io import BytesIO
 from urllib.parse import quote, urlencode
 
@@ -26,6 +28,21 @@ from urllib.parse import quote, urlencode
 
 
 
+
+
+def refresh_data_and_source():
+    """Clear cached Excel data and signal Streamlit's source watcher to reload code."""
+    st.cache_data.clear()
+    st.cache_resource.clear()
+    importlib.invalidate_caches()
+    # Streamlit normally watches the active .py file for source changes.
+    # Touching it requests a fresh script run using the latest saved source.
+    try:
+        script_path = Path(__file__).resolve()
+        os.utime(script_path, None)
+    except OSError:
+        pass  # Read-only deployments still get a normal rerun.
+    st.rerun()
 
 
 st.set_page_config(
@@ -304,12 +321,12 @@ div[data-testid="stHorizontalBlock"]:has(.panel-title) > div[data-testid="column
 .status-chart-panel {
     margin-top:0;
     overflow:hidden;
-    background:#EEF3F8;
-    border:1px solid #B9CDE0 !important;
+    background:#F4F7FA;
+    border:1px solid #D3DEE8 !important;
     border-radius:7px !important;
     padding:2px 3px 0 !important;
 }
-.prepared-by-note {min-height:15px;margin:11px 0 0 5px;color:#C62828;font:italic 700 9px Arial,sans-serif;letter-spacing:.025em;}
+.prepared-by-note {min-height:15px;margin:11px 0 0 5px;color:#64748B;font:italic 700 9px Arial,sans-serif;letter-spacing:.025em;}
 .ref-table-wrap {width:100%;overflow:hidden;background:#fff;border:1px solid #CBD9E7;border-radius:5px;}
 .ref-table {width:100%;border-collapse:collapse;table-layout:fixed;font-family:Arial,sans-serif;color:#183451;}
 .ref-table th {
@@ -1143,8 +1160,7 @@ if not detail_mode:
                 unsafe_allow_html=True
             )
             if st.button("🔄 REFRESH", type="primary", use_container_width=True):
-                st.cache_data.clear()
-                st.rerun()
+                refresh_data_and_source()
             st.button(
                 "✖ CLEAR FILTERS",
                 use_container_width=True,
@@ -1309,8 +1325,7 @@ if detail_name:
             st.rerun()
     with nav_refresh:
         if st.button("🔄 REFRESH", use_container_width=True, key="detail_refresh"):
-            st.cache_data.clear()
-            st.rerun()
+            refresh_data_and_source()
     with nav_clear:
         # The actual table filters live in the HTML component below.
         # This button publishes a reset signal through the query parameter.
@@ -1585,7 +1600,24 @@ st.markdown(
 
 # Grafiklerin bulunduğu sol alanı daha da daralt; EPC-1 ve EPC-2 tablolarını genişlet.
 # Yaklaşık dağılım: grafikler %20, her bir tablo %40.
-left, middle, right = st.columns([0.60, 1.20, 1.20], gap="medium")
+# Show only project panels selected in the PROJECT filter; expand remaining panels.
+visible_projects = [name for name in ("EPC-1", "EPC-2") if name in chosen]
+# Keep the highlighted left-side progress/partner area fixed in its original column.
+# Project selection changes only the project table visibility, not this column's position.
+if len(visible_projects) == 1:
+    # Preserve the left panel at its original width and position.
+    # Center the selected project table within the remaining right-side area.
+    left, _gap_before, _single_project_col, _gap_after = st.columns(
+        [0.60, 0.24, 1.92, 0.24], gap="small"
+    )
+    project_columns = {visible_projects[0]: _single_project_col}
+else:
+    # Preserve the existing two-project layout without moving the left panel.
+    left, _epc1_col, _epc2_col = st.columns([0.60, 1.20, 1.20], gap="medium")
+    project_columns = {
+        name: col for name, col in (("EPC-1", _epc1_col), ("EPC-2", _epc2_col))
+        if name in visible_projects
+    }
 
 
 
@@ -1604,7 +1636,7 @@ with left:
         unsafe_allow_html=True
     )
 
-    progress_projects = ["EPC-1", "EPC-2"]
+    progress_projects = visible_projects
     progress_values = []
     for progress_project in progress_projects:
         project_progress = filtered.loc[
@@ -1616,8 +1648,8 @@ with left:
             else max(0.0, min(float(project_progress) * 100, 100.0))
         )
 
-    progress_colors = ["#0B63CE", "#00A6B8"]
-    progress_dark = ["#063E86", "#006E7A"]
+    progress_colors = ["#0B63CE" if p == "EPC-1" else "#00A6B8" for p in progress_projects]
+    progress_dark = ["#063E86" if p == "EPC-1" else "#006E7A" for p in progress_projects]
     progress_labels = [
         f"{value:.2f}%".replace(".", ",")
         for value in progress_values
@@ -1628,11 +1660,11 @@ with left:
 
     # Pale track behind each progress value.
     fig.add_trace(go.Bar(
-        x=[100, 100],
+        x=[100] * len(progress_projects),
         y=progress_projects,
         orientation="h",
         marker=dict(
-            color=["#DCE9F6", "#D9EFF1"],
+            color=["#DCE9F6" if p == "EPC-1" else "#D9EFF1" for p in progress_projects],
             line=dict(width=0)
         ),
         width=0.48,
@@ -1698,100 +1730,94 @@ with left:
     )
     st.markdown('</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="panel-title">DOCUMENT STATUS (TOTAL)</div>'
+        '<div class="panel-title">PARTNER (TOTAL)</div>'
         '<div class="panel status-chart-panel">',
         unsafe_allow_html=True
     )
-    status_chart_values = [status_count(filtered, status_name) for status_name in STATUS]
-    # Cleaner DOCUMENT STATUS visual: full status names stay visible and values
-    # are displayed inside the bars for a compact, professional appearance.
-    # Compact horizontal DOCUMENT STATUS chart. Keeps the page height small,
-    # preserves readable status names, and always shows document counts.
-    status_ticktext = [
-        "Awaiting Employer<br>Response",
-        "Code 1",
-        "Code 2",
-        "Code 3",
-        "Code 4",
-        "Pending<br>Publication",
+    # Partner totals follow the same active dashboard filters as the KPI cards.
+    # Combine every partner name containing RET into one RET bar.
+    partner_raw = filtered["PARTNER"].fillna("(Boş)").astype(str)
+    partner_grouped = partner_raw.mask(partner_raw.str.contains("RET", case=False, na=False), "RET")
+    partner_counts = partner_grouped.value_counts()
+    partner_names = partner_counts.index.astype(str).tolist()
+    partner_values = partner_counts.astype(int).tolist()
+    partner_palette = ["#1976ED", "#09B9C7", "#FF941C", "#EF4545", "#648FB9", "#8794A6"]
+    partner_members = {
+        name: sorted(partner_raw[partner_grouped == name].unique().tolist())
+        for name in partner_names
+    }
+    # Each partner's own mean document PROGRESS, including all RET variants.
+    partner_progress = filtered.assign(_PARTNER_GROUP=partner_grouped).groupby("_PARTNER_GROUP")["PROGRESS"].mean()
+    partner_percentages = [
+        None if pd.isna(partner_progress.get(name)) else
+        max(0.0, min(float(partner_progress[name]) * 100, 100.0))
+        for name in partner_names
     ]
-    status_fig = go.Figure(go.Bar(
-        x=status_chart_values,
-        y=STATUS,
-        orientation="h",
-        customdata=STATUS,
-        marker=dict(
-            color=[COLORS[status_name] for status_name in STATUS],
-            line=dict(color="rgba(255,255,255,0.95)", width=1)
-        ),
-        text=[fmt(value) for value in status_chart_values],
-        textposition="outside",
-        textfont=dict(size=14, color="#062B68", family="Arial Black"),
-        cliponaxis=False,
-        hovertemplate="<b>%{customdata}</b><br>Documents: %{x:,}<extra></extra>"
+    # Match DYNAMIC DOCUMENT PROGRESS dimensions and use each partner's progress.
+    chart_height = progress_chart_height
+    partner_progress_values = [pct if pct is not None else 0.0 for pct in partner_percentages]
+    partner_labels = [
+        f"{fmt(count)}  |  {f'{pct:.2f}'.replace('.', ',')}%" if pct is not None
+        else f"{fmt(count)}  |  N/A"
+        for count, pct in zip(partner_values, partner_percentages)
+    ]
+    partner_fig = go.Figure()
+    partner_fig.add_trace(go.Bar(
+        x=[100] * len(partner_names), y=partner_names, orientation="h",
+        marker=dict(color="#DEE7EF", line=dict(width=0)),
+        width=0.48, hoverinfo="skip", showlegend=False
     ))
-    xmax = max(status_chart_values, default=0)
-    status_fig.update_layout(
-        height=max(315, status_chart_height),
-        margin=dict(l=92, r=46, t=2, b=2),
-        paper_bgcolor="#EEF3F8",
-        plot_bgcolor="#EEF3F8",
-        showlegend=False,
-        font=dict(color="#183451", size=10, family="Arial"),
-        xaxis=dict(
-            title=None,
-            showticklabels=False,
-            showgrid=True,
-            gridcolor="#DDE6EF",
-            gridwidth=1,
-            zeroline=False,
-            range=[0, xmax * 1.08 if xmax > 0 else 1],
-            fixedrange=True
-        ),
-        yaxis=dict(
-            title=None,
-            autorange="reversed",
-            tickmode="array",
-            tickvals=STATUS,
-            ticktext=status_ticktext,
-            showticklabels=True,
-            automargin=False,
-            tickfont=dict(size=10, color="#173B67", family="Arial"),
-            ticks="",
-            showgrid=False,
-            zeroline=False,
-            fixedrange=True
-        ),
-        bargap=0.30,
-        hoverlabel=dict(
-            bgcolor="#153F70",
-            bordercolor="#9AB6D0",
-            font_color="#FFFFFF",
-            font_size=11
+    partner_fig.add_trace(go.Bar(
+        x=partner_progress_values, y=partner_names, orientation="h",
+        customdata=["|".join(partner_members[name]) for name in partner_names],
+        marker=dict(color=["#347F87" if name.upper() == "TR" else "#245A91"
+                           for name in partner_names], line=dict(width=0)),
+        width=0.48, showlegend=False,
+        hovertemplate="<b>%{y}</b><br>Progress: %{x:.2f}%<extra></extra>"
+    ))
+    # Put counts and actual partner progress in the filled bars, without
+    # letting Plotly clip the partner names on the left.
+    for name, label, progress in zip(partner_names, partner_labels, partner_progress_values):
+        partner_fig.add_annotation(
+            x=max(0.0, progress / 2), y=name, text=f"<b>{label}</b>",
+            showarrow=False, xanchor="center", yanchor="middle",
+            font=dict(size=12, color="#FFFFFF", family="Arial"),
         )
+    partner_fig.update_layout(
+        barmode="overlay", height=chart_height,
+        margin=dict(l=62, r=14, t=18, b=30),
+        paper_bgcolor="#F4F7FA", plot_bgcolor="#F4F7FA", showlegend=False,
+        xaxis=dict(visible=False, range=[0, 100], fixedrange=True),
+        yaxis=dict(autorange="reversed", showticklabels=True,
+                   tickmode="array", tickvals=partner_names, ticktext=partner_names,
+                   tickfont=dict(size=13, color="#153F70", family="Arial Black"),
+                   showgrid=False, zeroline=False, fixedrange=True),
+        bargap=0.42,
+        hoverlabel=dict(bgcolor="#173B5D", font_color="#FFFFFF", font_size=12)
     )
-    # Render the status chart as an HTML component so the browser opens the
-    # detail page directly from the user's click. This avoids popup blocking
-    # caused by opening a tab only after a Streamlit rerun.
-    chart_click_script = r"""
+    # Clicking a partner opens the existing document detail table for that partner.
+    partner_click_script = r"""
     const chart = document.getElementById('{plot_id}');
     chart.on('plotly_click', function(eventData) {
         if (!eventData || !eventData.points || !eventData.points.length) return;
-        const selectedStatus = eventData.points[0].customdata || eventData.points[0].y;
+        if (eventData.points[0].curveNumber !== 1) return;
+        const partner = eventData.points[0].customdata;
         const appUrl = new URL(document.referrer);
-        appUrl.search = '?detail=' + encodeURIComponent(selectedStatus);
+        appUrl.searchParams.set('detail', 'TOTAL DOCUMENTS');
+        appUrl.searchParams.delete('f_partner');
+        partner.split('|').forEach(name => appUrl.searchParams.append('f_partner', name));
         window.top.location.href = appUrl.toString();
     });
     """
-    status_chart_html = status_fig.to_html(
+    partner_chart_html = partner_fig.to_html(
         full_html=False,
         include_plotlyjs="cdn",
         config={"displayModeBar": False, "responsive": True},
-        post_script=chart_click_script
+        post_script=partner_click_script
     )
     components.html(
-        status_chart_html,
-        height=max(323, status_chart_height + 8),
+        partner_chart_html,
+        height=chart_height + 8,
         scrolling=False
     )
     st.markdown('</div>', unsafe_allow_html=True)
@@ -1801,7 +1827,7 @@ with left:
     )
 
 
-for col, project in [(middle,"EPC-1"),(right,"EPC-2")]:
+for project, col in project_columns.items():
     with col:
         project_title_class = "panel-title epc2-title" if project == "EPC-2" else "panel-title"
         project_panel_class = "panel epc2-panel" if project == "EPC-2" else "panel"
@@ -1811,6 +1837,8 @@ for col, project in [(middle,"EPC-1"),(right,"EPC-2")]:
             unsafe_allow_html=True
         )
         table = project_tables[project]
+        # Always define the filtered project data, even when its table is empty.
+        project_part = filtered[filtered["PROJE"].str.upper() == project]
         if table.empty:
             st.info("Bu proje için veri bulunamadı.")
         else:
@@ -1833,7 +1861,6 @@ for col, project in [(middle,"EPC-1"),(right,"EPC-2")]:
                 total_values[status_name] = int(table[status_name].sum())
             total_values["NOT IFC"] = int(table["NOT IFC"].sum())
             total_values["TOTAL"] = int(table["TOTAL"].sum())
-            project_part = filtered[filtered["PROJE"].str.upper() == project]
             total_values["PROGRESS"] = project_part["PROGRESS"].mean()
 
 
@@ -1974,16 +2001,7 @@ for col, project in [(middle,"EPC-1"),(right,"EPC-2")]:
         project_document_total = project_part["DRAWING NUMBER"].nunique()
         distribution_title_class = "panel-title epc2-title" if project == "EPC-2" else "panel-title"
         st.markdown('<div style="height:2px"></div>', unsafe_allow_html=True)
-        st.markdown(
-            """<style>
-            div[data-testid="stHorizontalBlock"]:has(div[data-testid="stPlotlyChart"]) > div[data-testid="column"] {
-                border:1px solid #D7E1EB;
-                border-radius:7px;
-                overflow:hidden;
-            }
-            </style>""",
-            unsafe_allow_html=True,
-        )
+        # Refined, compact metric cards with clean donut indicators.
         donut_cols = st.columns(3, gap="small")
         for donut_col, (metric_name, metric_value, metric_color) in zip(donut_cols, donut_metrics):
             metric_percentage = (
@@ -1993,53 +2011,31 @@ for col, project in [(middle,"EPC-1"),(right,"EPC-2")]:
             metric_percentage_text = f"%{metric_percentage:.1f}".replace(".", ",")
             metric_fig = go.Figure(go.Pie(
                 values=[metric_value, max(project_document_total - metric_value, 0)],
-                labels=[metric_name, "Other"],
-                hole=0.61,
-                sort=False,
-                direction="clockwise",
-                rotation=0,
-                marker=dict(
-                    colors=[metric_color, "#CBD5E1"],
-                    line=dict(color="#FFFFFF", width=3),
-                ),
-                textinfo="none",
-                hoverinfo="skip",
-                domain=dict(x=[0.08, 0.92], y=[0.08, 0.84]),
+                labels=[metric_name, "Other"], hole=0.72,
+                sort=False, direction="clockwise", rotation=90,
+                marker=dict(colors=[metric_color, "#E1EAF3"],
+                            line=dict(color="#FFFFFF", width=2)),
+                textinfo="none", hoverinfo="skip",
+                domain=dict(x=[0.25, 0.75], y=[0.04, 0.78]),
             ))
             metric_fig.add_annotation(
-                x=0.5,
-                y=0.5,
-                text=f"<b>{fmt(metric_value)}</b><br><b>{metric_percentage_text}</b>",
-                showarrow=False,
-                align="center",
-                font=dict(size=11, color="#0F2742", family="Arial Black"),
+                x=0.5, y=0.42,
+                text=f"<b>{fmt(metric_value)}</b><br><span style='font-size:10px'>{metric_percentage_text}</span>",
+                showarrow=False, align="center",
+                font=dict(size=14, color="#153F70", family="Arial Black"),
             )
-            metric_bg = {
-                "CODE 2": "#FFF7ED",
-                "CODE 3": "#FFF1F2",
-                "NOT IFC": "#FEF2F2",
-            }.get(metric_name, "#F8FAFC")
             metric_fig.update_layout(
-                height=104,
-                margin=dict(l=0, r=0, t=16, b=0),
-                paper_bgcolor=metric_bg,
-                plot_bgcolor=metric_bg,
+                height=128,
+                margin=dict(l=2, r=2, t=12, b=3),
+                paper_bgcolor="#F8FBFF", plot_bgcolor="#F8FBFF",
                 showlegend=False,
-                shapes=[dict(
-                    type="rect", xref="paper", yref="paper",
-                    x0=0.008, y0=0.02, x1=0.992, y1=0.98,
-                    line=dict(color=metric_color, width=1.5),
-                    fillcolor="rgba(0,0,0,0)",
-                    layer="below",
-                )],
-                title=dict(
-                    text=f"<b>{metric_name}</b>",
-                    x=0.5,
-                    xanchor="center",
-                    y=0.97,
-                    yanchor="top",
-                    font=dict(size=8, color=metric_color, family="Arial Black"),
-                ),
+                shapes=[dict(type="rect", xref="paper", yref="paper",
+                             x0=0.01, y0=0.01, x1=0.99, y1=0.99,
+                             line=dict(color="#D5E3F1", width=1),
+                             fillcolor="rgba(0,0,0,0)", layer="below")],
+                title=dict(text=f"<b>{metric_name}</b>", x=0.5,
+                           xanchor="center", y=0.97, yanchor="top",
+                           font=dict(size=11, color=metric_color, family="Arial Black")),
             )
             donut_col.plotly_chart(
                 metric_fig,

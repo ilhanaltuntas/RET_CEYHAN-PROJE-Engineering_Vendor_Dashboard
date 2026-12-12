@@ -411,11 +411,18 @@ def render_detail_table(frame):
     th,td{white-space:nowrap;text-align:left;border-right:1px solid #d7e0e8;border-bottom:1px solid #d7e0e8}
     thead tr:first-child th{position:sticky;top:0;z-index:3;background:#12385b;color:#fff;height:38px;padding:8px;cursor:pointer}
     thead tr:nth-child(2) th{position:sticky;top:38px;z-index:3;background:#d9e9f7;padding:4px}
-    input{width:100%;min-width:100px;height:29px;border:1px solid #9abbd2;border-radius:4px;padding:5px}
+    input{width:100%;min-width:0;height:29px;border:1px solid #9abbd2;border-radius:4px;padding:5px}
     td{background:var(--bg);height:33px;padding:7px 8px;max-width:350px;overflow:hidden;text-overflow:ellipsis}
     tbody tr:hover td{filter:brightness(.95)}.arrow{font-size:11px;color:#bed7ed}
-    th:nth-child(1){min-width:95px}th:nth-child(2){min-width:290px}th:nth-child(3){min-width:75px}
+    th:nth-child(1){min-width:0}th:nth-child(2){min-width:290px}th:nth-child(3){min-width:0}
     th:nth-child(4){min-width:320px}th:nth-child(6){min-width:220px}th:nth-child(7){min-width:260px}
+    /* Compact columns in DOCUMENT DETAIL, including their filter fields. */
+    table th:nth-child(1),table td:nth-child(1){width:85px;min-width:85px;max-width:85px}
+    table th:nth-child(3),table td:nth-child(3){width:62px;min-width:62px;max-width:62px}
+    table th:nth-child(5),table td:nth-child(5){width:85px;min-width:85px;max-width:85px}
+    table th:nth-child(9),table td:nth-child(9){width:130px;min-width:130px;max-width:130px}
+    table th:nth-child(11),table td:nth-child(11){width:100px;min-width:100px;max-width:100px}
+    table th:nth-child(12),table td:nth-child(12){width:130px;min-width:130px;max-width:130px}
     .bottom{display:flex;justify-content:flex-end;align-items:center;margin-top:8px;gap:8px}
     .pager{display:flex;align-items:center;gap:6px;white-space:nowrap}
     </style><div class="bar"><span id="count"></span><div class="actions"><button id="export" type="button">DOWNLOAD FILTERED TABLE AS EXCEL</button><button id="clear" type="button">CLEAR FILTERS</button></div></div>
