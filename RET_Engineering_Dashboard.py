@@ -97,6 +97,7 @@ NAVY = "#062B68"
 
 st.markdown(r'''
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@700&display=swap');
 :root { --navy:#102B50; --blue:#1767B2; --cyan:#0B8998; --ink:#183451; --line:#D5E0EA; }
 html, body, [data-testid="stAppViewContainer"] {
     background:linear-gradient(135deg,#F3F6FA 0%,#EAF0F6 100%);
@@ -136,6 +137,13 @@ div[data-testid="stHorizontalBlock"]:has(.panel-title) > div[data-testid="column
     box-shadow: 1px 0 3px rgba(16,43,80,.18);
     pointer-events: none;
     z-index: 4;
+}
+
+/* Dashboard headings: Montserrat Bold; system fallback when unavailable. */
+.panel-title, .kpi, .kpi-title, .ref-table thead th,
+.ref-table tbody tr.total-row, h1, h2, h3 {
+    font-family: "Montserrat", Arial, sans-serif !important;
+    font-weight: 700 !important;
 }
 .panel-title {
     margin: 0 0 5px 0 !important;
@@ -328,18 +336,22 @@ div[data-testid="stHorizontalBlock"]:has(.panel-title) > div[data-testid="column
 }
 .prepared-by-note {min-height:15px;margin:11px 0 0 5px;color:#64748B;font:italic 700 9px Arial,sans-serif;letter-spacing:.025em;}
 .ref-table-wrap {width:100%;overflow:hidden;background:#fff;border:1px solid #CBD9E7;border-radius:5px;}
-.ref-table {width:100%;border-collapse:collapse;table-layout:fixed;font-family:Arial,sans-serif;color:#183451;}
+/* Inter is applied only to EPC-1 and EPC-2 table text. */
+.ref-table {width:100%;border-collapse:collapse;table-layout:fixed;font-family:"Inter",Arial,sans-serif;color:#183451;}
+.ref-table th {font-family:"Inter",Arial,sans-serif;}
+.ref-table td {font-family:"Inter",Arial,sans-serif;}
+.ref-table .progress-text {font-family:"Inter",Arial,sans-serif;}
 .ref-table th {
     background:#E8F0F8;color:#173B60;font-size:clamp(7px,.58vw,9px);
-    font-weight:850;text-align:center;vertical-align:middle;white-space:normal;
+    font-weight:600;text-align:center;vertical-align:middle;white-space:normal;
     line-height:1.02;padding:3px 1px;border:1px solid #D3DFEA;
 }
 .ref-table td {
-    font-size:clamp(7px,.60vw,9px);font-weight:600;line-height:1.0;
+    font-size:clamp(7px,.60vw,9px);font-weight:400;line-height:1.0;
     padding:2px 2px;border:1px solid #E0E8F0;text-align:center;
     vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:clip;
 }
-.ref-table td:first-child {text-align:left;font-weight:750;font-size:clamp(7px,.62vw,9px);}
+.ref-table td:first-child {text-align:left;font-weight:500;font-size:clamp(7px,.62vw,9px);}
 .ref-table tbody tr:nth-child(odd) td {background:#FBFCFE;}
 .ref-table tbody tr:nth-child(even) td {background:#F1F6FA;}
 .ref-table td.code2-col {color:#C76508;font-weight:900;}
@@ -354,7 +366,7 @@ div[data-testid="stHorizontalBlock"]:has(.panel-title) > div[data-testid="column
 .ref-table td.progress-col {padding:1px 2px;}
 .progress-cell {position:relative;width:100%;height:12px;min-width:30px;background:#E8EEF4;border-radius:4px;overflow:hidden;}
 .progress-fill {position:absolute;left:0;top:0;bottom:0;border-radius:4px;}
-.progress-text {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:8px;font-weight:900;line-height:12px;text-shadow:0 1px 2px rgba(0,0,0,.65);}
+.progress-text {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:8px;font-weight:600;line-height:12px;text-shadow:0 1px 2px rgba(0,0,0,.65);}
 .progress-cell.progress-high .progress-fill {background:linear-gradient(90deg,#087F75,#18B69A);}
 .progress-cell.progress-medium .progress-fill {background:linear-gradient(90deg,#155A9D,#2689D8);}
 .progress-cell.progress-low .progress-fill {background:linear-gradient(90deg,#C56A12,#F2A23B);}
@@ -375,7 +387,7 @@ div[data-testid="stHorizontalBlock"]:has(.panel-title) > div[data-testid="column
 }
 .total-row .progress-text {
     font-size:11px !important;
-    font-weight:950 !important;
+    font-weight:600 !important;
     line-height:18px !important;
     text-shadow:0 1px 2px rgba(0,0,0,.45);
 }
@@ -725,7 +737,7 @@ div[data-testid="stHorizontalBlock"]:has(.panel-title) {
     border-right:1px solid #8FAFCB !important;
     background:#DCEBFA !important;
     color:#102F52 !important;
-    font-weight:950 !important;
+    font-weight:700 !important;
 }
 .panel.epc2-panel .ref-table tbody tr.total-row td {
     border-top:2px solid #087F91 !important;
@@ -740,6 +752,15 @@ div[data-testid="stHorizontalBlock"]:has(.panel-title) {
 .ref-table tbody tr.total-row td.code3-col {
     color:#D7192D !important;
 }
+
+/* Typography: all dashboard headings Montserrat Bold; percentages Inter. */
+.panel-title, .section-title, .detail-title, .kpi-label, .kpi-title,
+.ref-table thead th, .ref-table tbody tr.total-row td:first-child,
+h1, h2, h3, h4, h5, h6,
+[data-testid="stHeading"] {font-family:"Montserrat",Arial,sans-serif !important;font-weight:700 !important;}
+.ref-table .progress-text, .progress-text,
+.progress-label, .progress-value, .kpi-percent,
+[class*="percent"], [class*="percentage"] {font-family:"Inter",Arial,sans-serif !important;}
 
 </style>
 ''', unsafe_allow_html=True)
@@ -899,6 +920,13 @@ def build_detail_excel(detail_frame):
             worksheet.column_dimensions[header_cell.column_letter].width = max(width, 12)
     return output.getvalue()
 
+def average_document_progress(frame):
+    """Average actual Excel progress across every document, without status overrides."""
+    if frame.empty:
+        return float("nan")
+    return pd.to_numeric(frame["PROGRESS"], errors="coerce").fillna(0.0).mean()
+
+
 def make_table(data, project=None):
     part = data if project is None else data[data["PROJE"].str.upper() == project]
     if part.empty:
@@ -920,7 +948,7 @@ def make_table(data, project=None):
     # records whose status is intentionally hidden from the dashboard.
     all_totals = part.groupby("DISCIPLINE")["DRAWING NUMBER"].nunique()
     table["TOTAL"] = all_totals.reindex(table.index).fillna(0).astype(int)
-    discipline_progress = part.groupby("DISCIPLINE")["PROGRESS"].mean()
+    discipline_progress = part.assign(_AVERAGE_PROGRESS=pd.to_numeric(part["PROGRESS"], errors="coerce").fillna(0.0)).groupby("DISCIPLINE")["_AVERAGE_PROGRESS"].mean()
     table["PROGRESS"] = discipline_progress.reindex(table.index).astype("Float64")
     table = table.sort_values("TOTAL", ascending=False).reset_index()
     table.columns.name = None
@@ -1451,6 +1479,7 @@ if detail_name:
 
     interactive_table = r'''
     <style>
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700&display=swap");
     *{box-sizing:border-box}body{margin:0;background:#fff;font-family:Arial,sans-serif;color:#183451}
     .toolbar{height:32px;display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:1px 3px}
     .page-info{font-size:10px;font-weight:900;color:#075A9E}.page-btn{width:24px;height:24px;border:0;border-radius:4px;background:#1767B2;color:#fff;font-weight:900;cursor:pointer}.page-btn:disabled{opacity:.35;cursor:default}
@@ -1499,7 +1528,7 @@ if detail_name:
 
 st.markdown('<div style="height:1px"></div>', unsafe_allow_html=True)
 components.html(
-    '<style>\n*{box-sizing:border-box}html,body{margin:0;padding:0;background:transparent;font-family:Arial,Helvetica,sans-serif;overflow:hidden}\n.hero.full-banner-wrap{display:flex;align-items:stretch;width:100%;height:88px;overflow:hidden;border:1px solid #D4E0EA;border-bottom:3px solid #17B8C4;border-radius:8px;background:#155A91}\n.brand-panel{flex:0 0 19%;min-width:0;background:#fff;display:flex;align-items:center;justify-content:center;padding:6px 10px}\n.brand-logo-exact{display:block;width:100%;height:100%;object-fit:contain}\n.title-panel{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:8px 14px;color:#fff;background:#155A91;text-align:center;font-size:clamp(13px,1.4vw,23px);font-weight:900;line-height:1.2;letter-spacing:.02em;overflow-wrap:anywhere}\n.plant-panel{flex:0 0 19%;min-width:0;display:flex;align-items:center;justify-content:center;background:#087F91;overflow:hidden}\n.plant-photo-exact{display:block;width:100%;height:100%;object-fit:contain;object-position:center}\n@media(max-width:650px){.hero.full-banner-wrap{height:76px}.brand-panel,.plant-panel{flex-basis:21%;padding:3px}.title-panel{font-size:11px;padding:4px}}\n</style>' +
+    '<style>\n@import url(\"https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap\");\n*{box-sizing:border-box}html,body{margin:0;padding:0;background:transparent;font-family:Arial,Helvetica,sans-serif;overflow:hidden}\n.hero.full-banner-wrap{display:flex;align-items:stretch;width:100%;height:88px;overflow:hidden;border:1px solid #D4E0EA;border-bottom:3px solid #17B8C4;border-radius:8px;background:#155A91}\n.brand-panel{flex:0 0 19%;min-width:0;background:#fff;display:flex;align-items:center;justify-content:center;padding:6px 10px}\n.brand-logo-exact{display:block;width:100%;height:100%;object-fit:contain}\n.title-panel{font-family:"Montserrat",Arial,sans-serif;font-weight:700;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:8px 14px;color:#fff;background:#155A91;text-align:center;font-size:clamp(13px,1.4vw,23px);font-weight:900;line-height:1.2;letter-spacing:.02em;overflow-wrap:anywhere}\n.plant-panel{flex:0 0 19%;min-width:0;display:flex;align-items:center;justify-content:center;background:#087F91;overflow:hidden}\n.plant-photo-exact{display:block;width:100%;height:100%;object-fit:contain;object-position:center}\n@media(max-width:650px){.hero.full-banner-wrap{height:76px}.brand-panel,.plant-panel{flex-basis:21%;padding:3px}.title-panel{font-size:11px;padding:4px}}\n</style>' +
     '<div class="hero full-banner-wrap">'
     '<div class="brand-panel"><img class="brand-logo-exact" src="data:image/png;base64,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" alt="Rönesans Endüstri Tesisleri"></div>'
     f'<div class="title-panel">{html.escape(dashboard_title)}</div>'
@@ -1639,10 +1668,9 @@ with left:
     progress_projects = visible_projects
     progress_values = []
     for progress_project in progress_projects:
-        project_progress = filtered.loc[
-            filtered["PROJE"].str.upper() == progress_project,
-            "PROGRESS"
-        ].mean()
+        project_progress = average_document_progress(filtered.loc[
+            filtered["PROJE"].str.upper() == progress_project
+        ])
         progress_values.append(
             0.0 if pd.isna(project_progress)
             else max(0.0, min(float(project_progress) * 100, 100.0))
@@ -1747,14 +1775,16 @@ with left:
         for name in partner_names
     }
     # Each partner's own mean document PROGRESS, including all RET variants.
-    partner_progress = filtered.assign(_PARTNER_GROUP=partner_grouped).groupby("_PARTNER_GROUP")["PROGRESS"].mean()
+    partner_progress = filtered.assign(_PARTNER_GROUP=partner_grouped, _AVERAGE_PROGRESS=pd.to_numeric(filtered["PROGRESS"], errors="coerce").fillna(0.0)).groupby("_PARTNER_GROUP")["_AVERAGE_PROGRESS"].mean()
     partner_percentages = [
         None if pd.isna(partner_progress.get(name)) else
         max(0.0, min(float(partner_progress[name]) * 100, 100.0))
         for name in partner_names
     ]
     # Match DYNAMIC DOCUMENT PROGRESS dimensions and use each partner's progress.
-    chart_height = progress_chart_height
+    # Size the partner chart to the number of visible partners after filtering.
+    # Avoid reserving a tall chart area for a single partner.
+    chart_height = max(110, min(progress_chart_height, 55 + 58 * len(partner_names)))
     partner_progress_values = [pct if pct is not None else 0.0 for pct in partner_percentages]
     partner_labels = [
         f"{fmt(count)}  |  {f'{pct:.2f}'.replace('.', ',')}%" if pct is not None
@@ -1861,7 +1891,7 @@ for project, col in project_columns.items():
                 total_values[status_name] = int(table[status_name].sum())
             total_values["NOT IFC"] = int(table["NOT IFC"].sum())
             total_values["TOTAL"] = int(table["TOTAL"].sum())
-            total_values["PROGRESS"] = project_part["PROGRESS"].mean()
+            total_values["PROGRESS"] = average_document_progress(project_part)
 
 
 
@@ -1870,7 +1900,14 @@ for project, col in project_columns.items():
 
 
 
-            html_parts = ['<div class="ref-table-wrap"><table class="ref-table"><colgroup>']
+            # Align the bottom of each project table with the partner chart.
+            # Distribute available height among actual discipline rows.
+            target_table_height = progress_chart_height + chart_height + 32
+            table_row_height = max(18, min(64, int((target_table_height - 70) / max(len(table) + 1, 1))))
+            html_parts = [
+                f'<div class="ref-table-wrap"><table class="ref-table" '
+                f'style="width:100%;"><colgroup>'
+            ]
             for _, width in headers:
                 html_parts.append(f'<col style="width:{width}">')
             html_parts.append('</colgroup><thead><tr>')
@@ -1981,68 +2018,13 @@ for project, col in project_columns.items():
                     '</div></td>'
                 )
             html_parts.append('</tr></tbody></table></div>')
+            st.markdown(
+                f'<style>.ref-table tbody tr {{height:{table_row_height}px;}}</style>',
+                unsafe_allow_html=True
+            )
             st.markdown("".join(html_parts), unsafe_allow_html=True)
         st.markdown('</div>', unsafe_allow_html=True)
 
-        # Compact project distribution: only CODE 2, CODE 3 and NOT IFC.
-        # Each metric is shown as its own donut with both count and percentage.
-        donut_metrics = [
-            ("CODE 2", status_count(project_part, "Code 2"), "#D97706"),
-            ("CODE 3", status_count(project_part, "Code 3"), "#C2414F"),
-            (
-                "NOT IFC",
-                project_part.loc[
-                    project_part["PROGRESS"].notna() & (project_part["PROGRESS"] < 0.55),
-                    "DRAWING NUMBER",
-                ].nunique(),
-                "#A61E2D",
-            ),
-        ]
-        project_document_total = project_part["DRAWING NUMBER"].nunique()
-        distribution_title_class = "panel-title epc2-title" if project == "EPC-2" else "panel-title"
-        st.markdown('<div style="height:2px"></div>', unsafe_allow_html=True)
-        # Refined, compact metric cards with clean donut indicators.
-        donut_cols = st.columns(3, gap="small")
-        for donut_col, (metric_name, metric_value, metric_color) in zip(donut_cols, donut_metrics):
-            metric_percentage = (
-                metric_value / project_document_total * 100
-                if project_document_total else 0
-            )
-            metric_percentage_text = f"%{metric_percentage:.1f}".replace(".", ",")
-            metric_fig = go.Figure(go.Pie(
-                values=[metric_value, max(project_document_total - metric_value, 0)],
-                labels=[metric_name, "Other"], hole=0.72,
-                sort=False, direction="clockwise", rotation=90,
-                marker=dict(colors=[metric_color, "#E1EAF3"],
-                            line=dict(color="#FFFFFF", width=2)),
-                textinfo="none", hoverinfo="skip",
-                domain=dict(x=[0.25, 0.75], y=[0.04, 0.78]),
-            ))
-            metric_fig.add_annotation(
-                x=0.5, y=0.42,
-                text=f"<b>{fmt(metric_value)}</b><br><span style='font-size:10px'>{metric_percentage_text}</span>",
-                showarrow=False, align="center",
-                font=dict(size=14, color="#153F70", family="Arial Black"),
-            )
-            metric_fig.update_layout(
-                height=128,
-                margin=dict(l=2, r=2, t=12, b=3),
-                paper_bgcolor="#F8FBFF", plot_bgcolor="#F8FBFF",
-                showlegend=False,
-                shapes=[dict(type="rect", xref="paper", yref="paper",
-                             x0=0.01, y0=0.01, x1=0.99, y1=0.99,
-                             line=dict(color="#D5E3F1", width=1),
-                             fillcolor="rgba(0,0,0,0)", layer="below")],
-                title=dict(text=f"<b>{metric_name}</b>", x=0.5,
-                           xanchor="center", y=0.97, yanchor="top",
-                           font=dict(size=11, color=metric_color, family="Arial Black")),
-            )
-            donut_col.plotly_chart(
-                metric_fig,
-                use_container_width=True,
-                config={"displayModeBar": False, "responsive": True},
-                key=f"metric_donut_{project}_{metric_name}",
-            )
 
 st.markdown(r"""
 <script>

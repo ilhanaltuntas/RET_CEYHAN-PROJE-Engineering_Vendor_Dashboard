@@ -47,6 +47,12 @@ STATUS_COLORS = {
 st.markdown(
     """
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700&display=swap');
+    .hero h1,.section-title,.kpi-label,h1,h2,h3,h4,
+    div[data-testid="stMultiSelect"] label,div[data-testid="stTextInput"] label {
+        font-family:'Montserrat',Arial,sans-serif !important;font-weight:700 !important;
+    }
+    .kpi-ring div,.kpi-value,.kpi-note {font-family:'Inter',Arial,sans-serif !important;}
     [data-testid="stAppViewContainer"] {background: linear-gradient(135deg,#F3F7FB 0%,#E9F0F7 100%);}
     [data-testid="stHeader"] {background: transparent;}
     .block-container {max-width:100%; padding-top:.35rem; padding-bottom:1rem;}
@@ -361,17 +367,17 @@ if not active_kpi:
         status_counts["Label"]=status_counts.apply(lambda r: f'{int(r["Documents"]):,}  •  {r["Share"]:.1f}%'.replace(',', '.'),axis=1)
         colors={"Code 1":"#059669","Code 2":"#F59E0B","Code 3":"#DC2626","Code 4":"#059669","Awaiting Employer Response":"#2563EB","M - VOID":"#92400E","Pending Publication":"#7C3AED","No Status":"#64748B"}
         fig=go.Figure(go.Bar(x=status_counts["Documents"],y=status_counts["Status"],orientation="h",text=status_counts["Label"],textposition="outside",cliponaxis=False,marker=dict(color=[colors.get(v,"#347CC5") for v in status_counts["Status"]],line=dict(width=0)),hovertemplate="<b>%{y}</b><br>Documents: %{x:,}<extra></extra>"))
-        fig.update_layout(title=dict(text="STATUS",x=.02,font=dict(size=20,color="#12385B")),height=390,showlegend=False,margin=dict(l=20,r=145,t=55,b=20),paper_bgcolor="#F8FAFD",plot_bgcolor="#F8FAFD",xaxis=dict(visible=False),yaxis=dict(title=None,showgrid=False,tickmode="array",tickvals=status_counts["Status"],ticktext=[f"<b>{v}</b>" for v in status_counts["Status"]],tickfont=dict(size=15,color="#102A43",family="Segoe UI"),automargin=True),bargap=.28)
-        fig.update_traces(textfont=dict(size=14,color="#0B2F5B",family="Segoe UI"))
+        fig.update_layout(title=dict(text="STATUS",x=.02,font=dict(size=20,color="#12385B",family="Montserrat")),height=390,showlegend=False,margin=dict(l=20,r=145,t=55,b=20),paper_bgcolor="#F8FAFD",plot_bgcolor="#F8FAFD",xaxis=dict(visible=False),yaxis=dict(title=None,showgrid=False,tickmode="array",tickvals=status_counts["Status"],ticktext=[f"<b>{v}</b>" for v in status_counts["Status"]],tickfont=dict(size=15,color="#102A43",family="Inter"),automargin=True),bargap=.28)
+        fig.update_traces(textfont=dict(size=14,color="#0B2F5B",family="Inter"))
         st.plotly_chart(fig,use_container_width=True,config={"displayModeBar":False})
     with epc_col:
         project_col = "Project" if "Project" in filtered.columns else None
         if project_col:
             epc_counts=(filtered[filtered[project_col].isin(["EPC1","EPC2"])].groupby(project_col)["Document No"].nunique().reindex(["EPC1","EPC2"],fill_value=0))
             total=int(epc_counts.sum())
-            epc_fig=go.Figure(go.Pie(labels=["EPC1","⚓ EPC2"],values=epc_counts.values,hole=.60,sort=False,direction="clockwise",textinfo="label+value",textposition="inside",texttemplate="<b>%{label}</b><br><b>%{value:,}</b>",insidetextorientation="horizontal",textfont=dict(size=19,color="#FFFFFF",family="Segoe UI"),marker=dict(colors=["#155C8A","#5BB6E6"],line=dict(color="#F8FAFD",width=5)),hovertemplate="<b>%{label}</b><br>Documents: %{value:,}<extra></extra>"))
-            epc_fig.add_annotation(text=f"<b>{total:,}</b><br><span style='font-size:11px'>TOTAL</span>".replace(',', '.'),x=.5,y=.5,showarrow=False,font=dict(size=24,color="#12385B",family="Arial"))
-            epc_fig.update_layout(title=dict(text="PROJECT",x=.5,xanchor="center",font=dict(size=20,color="#12385B")),height=390,showlegend=False,margin=dict(l=10,r=10,t=55,b=20),paper_bgcolor="#F8FAFD")
+            epc_fig=go.Figure(go.Pie(labels=["EPC1","⚓ EPC2"],values=epc_counts.values,hole=.60,sort=False,direction="clockwise",textinfo="label+value",textposition="inside",texttemplate="<b>%{label}</b><br><b>%{value:,}</b>",insidetextorientation="horizontal",textfont=dict(size=19,color="#FFFFFF",family="Inter"),marker=dict(colors=["#155C8A","#5BB6E6"],line=dict(color="#F8FAFD",width=5)),hovertemplate="<b>%{label}</b><br>Documents: %{value:,}<extra></extra>"))
+            epc_fig.add_annotation(text=f"<b>{total:,}</b><br><span style='font-size:11px'>TOTAL</span>".replace(',', '.'),x=.5,y=.5,showarrow=False,font=dict(size=24,color="#12385B",family="Inter"))
+            epc_fig.update_layout(title=dict(text="PROJECT",x=.5,xanchor="center",font=dict(size=20,color="#12385B",family="Montserrat")),height=390,showlegend=False,margin=dict(l=10,r=10,t=55,b=20),paper_bgcolor="#F8FAFD")
             st.plotly_chart(epc_fig,use_container_width=True,config={"displayModeBar":False})
         else:
             st.warning("PROJECT column not found in source data.")
@@ -401,7 +407,11 @@ def render_detail_table(frame):
     headers=''.join('<th data-date="'+('1' if 'date' in c.lower() else '0')+'">'+_html.escape(names.get(c,c))+' <span class="arrow">↕</span></th>' for c in cols)
     inputs=''.join('<th><input type="search" aria-label="'+_html.escape(c)+' filter"></th>' for c in cols)
     return r"""<style>
-    *{box-sizing:border-box}body{margin:0;font:13px 'Segoe UI',Arial,sans-serif;color:#14283d}
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700&display=swap');
+    thead tr:first-child th {font-family:'Montserrat',Arial,sans-serif !important;font-weight:700 !important;}
+
+    *{box-sizing:border-box}body{margin:0;font:13px 'Inter',Arial,sans-serif;color:#14283d}
+    td,input,.bar,.pager,button {font-family:'Inter',Arial,sans-serif !important;}
     .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;gap:10px;font-weight:600}
     .actions{display:flex;align-items:center;gap:7px}
     #export{background:#0b6bcb;color:white;border-color:#0b6bcb;font-weight:700}
