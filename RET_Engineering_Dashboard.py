@@ -1781,10 +1781,8 @@ with left:
         max(0.0, min(float(partner_progress[name]) * 100, 100.0))
         for name in partner_names
     ]
-    # Match DYNAMIC DOCUMENT PROGRESS dimensions and use each partner's progress.
-    # Size the partner chart to the number of visible partners after filtering.
-    # Avoid reserving a tall chart area for a single partner.
-    chart_height = max(110, min(progress_chart_height, 55 + 58 * len(partner_names)))
+    # Presentation-only refresh: keep partner grouping, counts, progress and click data unchanged.
+    chart_height = max(124, min(progress_chart_height, 62 + 64 * len(partner_names)))
     partner_progress_values = [pct if pct is not None else 0.0 for pct in partner_percentages]
     partner_labels = [
         f"{fmt(count)}  |  {f'{pct:.2f}'.replace('.', ',')}%" if pct is not None
@@ -1794,35 +1792,35 @@ with left:
     partner_fig = go.Figure()
     partner_fig.add_trace(go.Bar(
         x=[100] * len(partner_names), y=partner_names, orientation="h",
-        marker=dict(color="#DEE7EF", line=dict(width=0)),
-        width=0.48, hoverinfo="skip", showlegend=False
+        marker=dict(color="#E5ECF4", line=dict(width=0)),
+        width=0.42, hoverinfo="skip", showlegend=False
     ))
     partner_fig.add_trace(go.Bar(
         x=partner_progress_values, y=partner_names, orientation="h",
         customdata=["|".join(partner_members[name]) for name in partner_names],
-        marker=dict(color=["#347F87" if name.upper() == "TR" else "#245A91"
+        marker=dict(color=["#238A91" if name.upper() == "TR" else "#2563A6"
                            for name in partner_names], line=dict(width=0)),
-        width=0.48, showlegend=False,
+        width=0.42, showlegend=False,
         hovertemplate="<b>%{y}</b><br>Progress: %{x:.2f}%<extra></extra>"
     ))
-    # Put counts and actual partner progress in the filled bars, without
-    # letting Plotly clip the partner names on the left.
+    # Preserve original numerical labels while giving bars a clean pill-like finish.
     for name, label, progress in zip(partner_names, partner_labels, partner_progress_values):
         partner_fig.add_annotation(
             x=max(0.0, progress / 2), y=name, text=f"<b>{label}</b>",
             showarrow=False, xanchor="center", yanchor="middle",
-            font=dict(size=12, color="#FFFFFF", family="Arial"),
+            font=dict(size=12, color="#FFFFFF", family="Inter, Arial, sans-serif"),
         )
     partner_fig.update_layout(
-        barmode="overlay", height=chart_height,
-        margin=dict(l=62, r=14, t=18, b=30),
+        barmode="overlay", barcornerradius=9, height=chart_height,
+        margin=dict(l=62, r=16, t=15, b=18),
         paper_bgcolor="#F4F7FA", plot_bgcolor="#F4F7FA", showlegend=False,
+        font=dict(family="Inter, Arial, sans-serif", color="#173B5D"),
         xaxis=dict(visible=False, range=[0, 100], fixedrange=True),
         yaxis=dict(autorange="reversed", showticklabels=True,
                    tickmode="array", tickvals=partner_names, ticktext=partner_names,
-                   tickfont=dict(size=13, color="#153F70", family="Arial Black"),
+                   tickfont=dict(size=13, color="#153F70", family="Montserrat, Arial, sans-serif"),
                    showgrid=False, zeroline=False, fixedrange=True),
-        bargap=0.42,
+        bargap=0.46,
         hoverlabel=dict(bgcolor="#173B5D", font_color="#FFFFFF", font_size=12)
     )
     # Clicking a partner opens the existing document detail table for that partner.

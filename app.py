@@ -5,6 +5,23 @@ Streamlit sol menusuyle iki dashboard arasinda gecis saglar.
 """
 
 import streamlit as st
+from pathlib import Path
+import json
+import streamlit.components.v1 as components
+import types
+
+def current_stq_module():
+    """Read the latest STQ/TQ Python source without stale import caches."""
+    path = Path(__file__).resolve().parent / "STQ_TQ_Dashboard.py"
+    stat = path.stat()
+    fingerprint = (stat.st_mtime_ns, stat.st_size)
+    if st.session_state.get("_stq_source_fingerprint") != fingerprint:
+        module = types.ModuleType("STQ_TQ_Dashboard")
+        module.__file__ = str(path)
+        exec(compile(path.read_bytes(), str(path), "exec"), module.__dict__)
+        st.session_state["_stq_source_module"] = module
+        st.session_state["_stq_source_fingerprint"] = fingerprint
+    return st.session_state["_stq_source_module"]
 
 pages = [
     st.Page(
@@ -19,6 +36,32 @@ pages = [
         icon="📦",
     ),
 ]
+
+@st.fragment(run_every="3s")
+def stq_tq_page():
+    """Display STQ/TQ directly in app.py without an extra page file."""
+    source = Path(__file__).resolve().parent / "TQ LOG.xlsx"
+    if not source.is_file():
+        st.error("TQ LOG.xlsx was not found next to app.py.")
+        return
+
+    @st.cache_data(show_spinner=False)
+    def load_records(path, mtime_ns, size):
+        return current_stq_module().records_from_excel(Path(path))
+
+    try:
+        info = source.stat()
+        records = load_records(str(source), info.st_mtime_ns, info.st_size)
+        html = current_stq_module().HTML_TEMPLATE.replace(
+            "__DATA__",
+            json.dumps(records, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"),
+        )
+        components.html(html, height=1600, scrolling=True)
+    except Exception as error:
+        st.error(f"STQ/TQ dashboard could not be loaded: {error}")
+
+
+pages.append(st.Page(stq_tq_page, title="STQ / TQ Dashboard", icon="📋"))
 
 navigation = st.navigation(pages, position="sidebar", expanded=True)
 
